@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}
+Тайный Санта 🎅 — Главная
+{% endblock %}
+
+{% block content %}
+
+<div class="hero">
+
+    <div style="font-size: 48px; margin-bottom: 10px;">
+        🎄🎅🎁
+    </div>
+
+    <h1>Тайный Санта</h1>
+
+    <p>
+        Настоящее новогоднее волшебство начинается с маленького подарка!
+    </p>
+
+</div>
+
+
+{% if draw_completed %}
+
+<div class="page-card text-center">
+
+    <div style="font-size: 55px;">
+        🎉
+    </div>
+
+    <h2 class="section-title mt-3">
+        Жеребьёвка проведена!
+    </h2>
+
+    <p class="text-muted">
+        Все участники получили своих подопечных.
+    </p>
+
+    <p class="mb-0">
+        Проверьте личную ссылку, которую вам отправил организатор.
+    </p>
+
+    <div class="mt-4">
+        <span class="status-badge">
+            <span style="color: green;">●</span>
+            Регистрация закрыта
+        </span>
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="row g-4">
+
+    <div class="col-lg-7">
+
+        <div class="page-card">
+
+            <h3 class="section-title">
+                🎁 Принять участие
+            </h3>
+
+            <p class="text-muted mb-4">
+                Заполните форму, чтобы стать участником новогодней жеребьёвки.
+            </p>
+
+            <form method="POST" action="{{ url_for('index') }}">
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label">
+                            Имя *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="first_name"
+                            class="form-control"
+                            placeholder="Например, Иван"
+                            maxlength="100"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label">
+                            Фамилия *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="last_name"
+                            class="form-control"
+                            placeholder="Например, Иванов"
+                            maxlength="100"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Пожелания к подарку *
+                    </label>
+
+                    <textarea
+                        name="wishes"
+                        class="form-control"
+                        rows="5"
+                        maxlength="3000"
+                        placeholder="Расскажите, что вы хотели бы получить..."
+                        required
+                    ></textarea>
+
+                    <div class="form-text">
+                        Напишите свои интересы, предпочтения и идеи подарков.
+                    </div>
+
+                </div>
+
+
+                <div class="mb-4">
+
+                    <label class="form-label">
+                        Ссылка на вишлист или товар
+                    </label>
+
+                    <input
+                        type="url"
+                        name="gift_link"
+                        class="form-control"
+                        maxlength="1000"
+                        placeholder="https://..."
+                    >
+
+                    <div class="form-text">
+                        Необязательное поле.
+                    </div>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="btn btn-success w-100"
+                >
+                    🎅 Участвовать
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-lg-5">
+
+        <div class="page-card">
+
+            <h3 class="section-title">
+                👥 Участники
+            </h3>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <span class="text-muted">
+                    Уже записались:
+                </span>
+
+                <span class="status-badge">
+                    {{ participants|length }} чел.
+                </span>
+
+            </div>
+
+
+            {% if participants %}
+
+                {% for participant in participants %}
+
+                    <div class="participant-item">
+
+                        <span class="participant-number">
+                            {{ loop.index }}
+                        </span>
+
+                        <strong>
+                            {{ participant.first_name }}
+                            {{ participant.last_name }}
+                        </strong>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="text-center py-4">
+
+                    <div style="font-size: 40px;">
+                        ❄️
+                    </div>
+
+                    <p class="text-muted mb-0 mt-2">
+                        Пока никто не записался.
+                        <br>
+                        Станьте первым!
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="page-card text-center">
+
+            <div style="font-size: 40px;">
+                🎄
+            </div>
+
+            <h5 class="fw-bold mt-2">
+                Как это работает?
+            </h5>
+
+            <p class="text-muted mb-0">
+                Запишитесь на участие, дождитесь жеребьёвки и получите личную ссылку с именем человека, которому нужно подготовить подарок.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endblock %}
