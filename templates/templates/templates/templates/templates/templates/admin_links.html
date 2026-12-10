@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+
+{% block title %}
+Личные ссылки — Тайный Санта
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+    <div>
+
+        <h2 class="section-title mb-1">
+            🔗 Личные ссылки участников
+        </h2>
+
+        <p class="text-muted mb-0">
+            Скопируйте и отправьте каждому участнику его уникальную ссылку.
+        </p>
+
+    </div>
+
+
+    <a
+        href="{{ url_for('admin_panel') }}"
+        class="btn btn-outline-success mt-3 mt-md-0"
+    >
+        ← Назад
+    </a>
+
+</div>
+
+
+{% if participants %}
+
+    <div class="page-card">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <h4 class="section-title mb-0">
+                👥 Участники
+            </h4>
+
+            <span class="status-badge">
+                {{ participants|length }} ссылок
+            </span>
+
+        </div>
+
+
+        {% if participants[0].assigned_to_id is not none %}
+
+            <div class="alert alert-success">
+                🎄 Жеребьёвка проведена. Ссылки готовы к отправке.
+            </div>
+
+        {% else %}
+
+            <div class="alert alert-warning">
+                ⚠️ Жеребьёвка ещё не проведена. Ссылки пока не показывают результат.
+            </div>
+
+        {% endif %}
+
+
+        {% for participant in participants %}
+
+            <div class="participant-item mb-3">
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                    <div>
+
+                        <div class="fw-bold">
+
+                            {{ loop.index }}.
+                            {{ participant.first_name }}
+                            {{ participant.last_name }}
+
+                        </div>
+
+                        <div class="small text-muted mt-1">
+
+                            {% if participant.assigned_to_id %}
+
+                                {% if participant.viewed %}
+                                    <span class="text-success">
+                                        ● Результат просмотрен
+                                    </span>
+                                {% else %}
+                                    <span class="text-warning">
+                                        ● Ожидает просмотра
+                                    </span>
+                                {% endif %}
+
+                            {% else %}
+
+                                <span>
+                                    Ожидание жеребьёвки
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="d-flex gap-2 flex-wrap">
+
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-success"
+                            onclick="copyLink('{{ url_for('result', token=participant.token, _external=True) }}', this)"
+                        >
+                            📋 Копировать ссылку
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            onclick="showLink('{{ url_for('result', token=participant.token, _external=True) }}')"
+                        >
+                            Показать
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <div class="page-card">
+
+        <h5 class="section-title">
+            📤 Отправка ссылок
+        </h5>
+
+        <p class="text-muted mb-0">
+            Скопируйте ссылку конкретного участника и отправьте её ему лично.
+            Не публикуйте общий список ссылок: каждый участник должен получить только свою.
+        </p>
+
+    </div>
+
+
+{% else %}
+
+    <div class="page-card text-center">
+
+        <div style="font-size: 55px;">
+            🔗
+        </div>
+
+        <h4 class="section-title mt-3">
+            Пока нет ссылок
+        </h4>
+
+        <p class="text-muted">
+            Сначала участники должны зарегистрироваться на главной странице.
+        </p>
+
+    </div>
+
+{% endif %}
+
+
+<div
+    class="modal fade"
+    id="linkModal"
+    tabindex="-1"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 rounded-4">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title fw-bold">
+                    🔗 Личная ссылка
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                ></button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <input
+                    type="text"
+                    id="modalLink"
+                    class="form-control"
+                    readonly
+                >
+
+                <button
+                    type="button"
+                    class="btn btn-success w-100 mt-3"
+                    onclick="copyModalLink()"
+                >
+                    📋 Скопировать
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+    async function copyLink(link, button) {
+
+        try {
+
+            await navigator.clipboard.writeText(link);
+
+            const originalText = button.innerHTML;
+
+            button.innerHTML = "✓ Скопировано";
+
+            button.classList.remove("btn-success");
+            button.classList.add("btn-secondary");
+
+            setTimeout(function() {
+
+                button.innerHTML = originalText;
+
+                button.classList.remove("btn-secondary");
+                button.classList.add("btn-success");
+
+            }, 2000);
+
+        } catch (error) {
+
+            showLink(link);
+
+        }
+
+    }
+
+
+    function showLink(link) {
+
+        document.getElementById("modalLink").value = link;
+
+        const modal = new bootstrap.Modal(
+            document.getElementById("linkModal")
+        );
+
+        modal.show();
+
+    }
+
+
+    async function copyModalLink() {
+
+        const input = document.getElementById("modalLink");
+
+        try {
+
+            await navigator.clipboard.writeText(input.value);
+
+            alert("Ссылка скопирована!");
+
+        } catch (error) {
+
+            input.select();
+
+            document.execCommand("copy");
+
+            alert("Ссылка скопирована!");
+
+        }
+
+    }
+
+</script>
+
+{% endblock %}
